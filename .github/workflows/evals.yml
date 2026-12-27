@@ -19,10 +19,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
-        run: uv pip install --system -r requirements.txt
+      - name: Create venv and install dependencies
+        run: |
+          uv venv --python 3.12
+          uv pip install -r requirements.txt
 
       - name: Run Day 3 Deterministic Suite (Day 5 Baseline)
         env:
           TRACE_FILE: data/raw_traces_day5.json
-        run: python -m pytest tests/test_day3_deterministic.py -v
+        run: uv run python -m pytest tests/test_day3_deterministic.py -v
