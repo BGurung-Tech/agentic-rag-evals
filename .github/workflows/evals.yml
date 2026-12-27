@@ -1,0 +1,30 @@
+name: Agentic RAG Evals (Day 3 Deterministic)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deterministic-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Create venv and install dependencies
+        run: |
+          uv venv --python 3.12
+          uv pip install -r requirements.txt
+
+      - name: Run Day 3 Deterministic Suite (Day 5 Baseline)
+        env:
+          TRACE_FILE: data/raw_traces_day5.json
+        run: uv run python -m pytest tests/test_day3_deterministic.py -v
