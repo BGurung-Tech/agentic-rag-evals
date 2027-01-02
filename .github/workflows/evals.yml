@@ -28,3 +28,29 @@ jobs:
         env:
           TRACE_FILE: data/raw_traces_day5.json
         run: uv run python -m pytest tests/test_day3_deterministic.py -v
+name: Agentic RAG Evals (Day 3 Deterministic + Day 4 LLM Judge)
+
+  llm-judge-evals:
+    runs-on: ubuntu-latest
+    needs: deterministic-evals
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Create venv and install dependencies
+        run: |
+          uv venv --python 3.12
+          uv pip install -r requirements.txt
+
+      - name: Run Day 4 DeepEval LLM-Judge Suite (Day 5 Baseline)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TRACE_FILE: data/raw_traces_day5.json
+          DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+        run: uv run python -m pytest tests/test_day4_llm_judge.py -v -s --tb=short
